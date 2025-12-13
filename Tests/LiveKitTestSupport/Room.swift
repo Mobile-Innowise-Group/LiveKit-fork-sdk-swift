@@ -226,7 +226,8 @@ public final class RoomWatcher<T: Decodable & Sendable>: RoomDelegate, Sendable 
 
     public func room(_: Room, participant _: RemoteParticipant?, didReceiveData data: Data, forTopic topic: String, encryptionType _: EncryptionType) {
         // print("didReceiveData: \(data) for topic: \(topic)")
-        Task {
+        Task { [weak self] in
+            guard let self else { return }
             do {
                 let payload = try JSONDecoder().decode(T.self, from: data)
                 await didReceiveDataCompleters.resume(returning: payload, for: topic)
