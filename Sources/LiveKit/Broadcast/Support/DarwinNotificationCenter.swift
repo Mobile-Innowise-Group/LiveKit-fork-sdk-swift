@@ -24,15 +24,27 @@ enum DarwinNotification: String {
 }
 
 final class DarwinNotificationCenter: @unchecked Sendable {
-    static let shared = DarwinNotificationCenter()
-    private let notificationCenter = CFNotificationCenterGetDarwinNotifyCenter()
+    
+    #if swift(>=6.0)
+    private(set) nonisolated(unsafe) static var shared = DarwinNotificationCenter()
+    #else
+    private(set) static var shared = DarwinNotificationCenter()
+    #endif
+    
+    private var notificationCenter = CFNotificationCenterGetDarwinNotifyCenter()
 
     func postNotification(_ name: DarwinNotification) {
-        CFNotificationCenterPostNotification(notificationCenter,
-                                             CFNotificationName(rawValue: name.rawValue as CFString),
-                                             nil,
-                                             nil,
-                                             true)
+        CFNotificationCenterPostNotification(
+            notificationCenter,
+            CFNotificationName(rawValue: name.rawValue as CFString),
+            nil,
+            nil,
+            true
+        )
+    }
+    
+    static func restart() {
+        shared = DarwinNotificationCenter()
     }
 }
 

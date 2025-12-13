@@ -20,11 +20,19 @@
 class DeviceManager: @unchecked Sendable, Loggable {
     // MARK: - Public
 
-    static let shared = DeviceManager()
-
+    #if swift(>=6.0)
+    private(set) nonisolated(unsafe) static var shared = DeviceManager()
+    #else
+    private(set) static var shared = DeviceManager()
+    #endif
+    
     static func prepare() {
         // Instantiate shared instance
         _ = shared
+    }
+    
+    static func restart() {
+        shared = DeviceManager()
     }
 
     // Async version, waits until inital device fetch is complete

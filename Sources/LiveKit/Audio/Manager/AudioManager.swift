@@ -25,14 +25,19 @@ public class AudioManager: Loggable {
     // MARK: - Public
 
     #if swift(>=6.0)
-    public nonisolated(unsafe) static let shared = AudioManager()
+    public private(set) nonisolated(unsafe) static var shared = AudioManager()
     #else
-    public static let shared = AudioManager()
+    public private(set) static var shared = AudioManager()
     #endif
 
     public static func prepare() {
         // Instantiate shared instance
         _ = shared
+    }
+    
+    public static func restart() {
+        // Instantiate shared instance
+        shared = AudioManager()
     }
 
     public typealias OnDevicesDidUpdate = @Sendable (_ audioManager: AudioManager) -> Void

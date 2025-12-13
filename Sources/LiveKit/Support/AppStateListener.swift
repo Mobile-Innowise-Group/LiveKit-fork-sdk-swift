@@ -37,7 +37,11 @@ protocol AppStateDelegate: AnyObject, Sendable {
 
 @MainActor
 class AppStateListener: Loggable {
-    static let shared = AppStateListener()
+    private(set) static var shared = AppStateListener()
+    
+    static func restart() {
+        shared = AppStateListener()
+    }
 
     private let _queue = OperationQueue()
     let delegates = MulticastDelegate<AppStateDelegate>(label: "AppStateDelegate")

@@ -29,7 +29,15 @@ extension ConnectivityListenerDelegate {
 }
 
 class ConnectivityListener: MulticastDelegate<ConnectivityListenerDelegate>, @unchecked Sendable {
-    static let shared = ConnectivityListener()
+    #if swift(>=6.0)
+    private(set) nonisolated(unsafe) static var shared = ConnectivityListener()
+    #else
+    private(set) static var shared = ConnectivityListener()
+    #endif
+    
+    static func restart() {
+        shared = ConnectivityListener()
+    }
 
     private(set) var hasConnectivity: Bool? {
         didSet {

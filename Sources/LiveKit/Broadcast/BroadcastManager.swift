@@ -26,8 +26,16 @@ import ReplayKit
 /// Manages the broadcast state and track publication for screen sharing on iOS.
 public final class BroadcastManager: Sendable {
     /// Shared broadcast manager instance.
-    public static let shared = BroadcastManager()
-
+    #if swift(>=6.0)
+    public private(set) nonisolated(unsafe) static var shared = BroadcastManager()
+    #else
+    public private(set) static var shared = BroadcastManager()
+    #endif
+    
+    static func restart() {
+        shared = BroadcastManager()
+    }
+    
     private struct State {
         var shouldPublishTrack = true
 
