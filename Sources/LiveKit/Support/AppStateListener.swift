@@ -53,25 +53,25 @@ class AppStateListener: Loggable {
         defaultCenter.addObserver(forName: UIApplication.didEnterBackgroundNotification,
                                   object: nil,
                                   queue: _queue)
-        { _ in
-            self.log("UIApplication.didEnterBackground")
-            self.delegates.notify { $0.appDidEnterBackground() }
+        { [weak self] _ in
+            self?.log("UIApplication.didEnterBackground")
+            self?.delegates.notify { $0.appDidEnterBackground() }
         }
 
         defaultCenter.addObserver(forName: UIApplication.willEnterForegroundNotification,
                                   object: nil,
                                   queue: _queue)
-        { _ in
-            self.log("UIApplication.willEnterForeground")
-            self.delegates.notify { $0.appWillEnterForeground() }
+        { [weak self] _ in
+            self?.log("UIApplication.willEnterForeground")
+            self?.delegates.notify { $0.appWillEnterForeground() }
         }
 
         defaultCenter.addObserver(forName: UIApplication.willTerminateNotification,
                                   object: nil,
                                   queue: _queue)
-        { _ in
-            self.log("UIApplication.willTerminate")
-            self.delegates.notify { $0.appWillTerminate() }
+        { [weak self] _ in
+            self?.log("UIApplication.willTerminate")
+            self?.delegates.notify { $0.appWillTerminate() }
         }
         #elseif os(macOS)
         let workspaceCenter = NSWorkspace.shared.notificationCenter
@@ -79,17 +79,17 @@ class AppStateListener: Loggable {
         workspaceCenter.addObserver(forName: NSWorkspace.willSleepNotification,
                                     object: nil,
                                     queue: _queue)
-        { _ in
-            self.log("NSWorkspace.willSleepNotification")
-            self.delegates.notify { $0.appWillSleep() }
+        { [weak self] _ in
+            self?.log("NSWorkspace.willSleepNotification")
+            self?.delegates.notify { $0.appWillSleep() }
         }
 
         workspaceCenter.addObserver(forName: NSWorkspace.didWakeNotification,
                                     object: nil,
                                     queue: _queue)
-        { _ in
-            self.log("NSWorkspace.didWakeNotification")
-            self.delegates.notify { $0.appDidWake() }
+        { [weak self] _ in
+            self?.log("NSWorkspace.didWakeNotification")
+            self?.delegates.notify { $0.appDidWake() }
         }
         #endif
     }
