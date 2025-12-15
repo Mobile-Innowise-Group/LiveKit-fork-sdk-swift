@@ -57,8 +57,8 @@ actor TranscriptionDelegateReceiver: MessageReceiver, RoomDelegate {
                     timestamp: segment.lastReceivedTime,
                     content: participant.isAgent ? .agentTranscript(segment.text) : .userTranscript(segment.text)
                 )
-                Task {
-                    await yield(message)
+                Task { [weak self] in
+                    await self?.yield(message)
                 }
             }
     }
