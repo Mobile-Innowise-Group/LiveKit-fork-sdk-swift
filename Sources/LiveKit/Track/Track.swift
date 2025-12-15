@@ -282,7 +282,8 @@ public class Track: NSObject, @unchecked Sendable, Loggable {
         }
 
         if _notify {
-            delegates.notify(label: { "track.didUpdateIsMuted: \(newValue)" }) { delegate in
+            delegates.notify(label: { "track.didUpdateIsMuted: \(newValue)" }) { [weak self] delegate in
+                guard let self else { return }
                 if let delegate = delegate as? TrackDelegateInternal {
                     delegate.track(self, didUpdateIsMuted: newValue, shouldSendSignal: shouldSendSignal)
                 }
