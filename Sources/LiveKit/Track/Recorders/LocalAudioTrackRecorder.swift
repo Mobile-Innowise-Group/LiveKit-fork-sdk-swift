@@ -77,13 +77,14 @@ public final class LocalAudioTrackRecorder: NSObject, Sendable, AudioRenderer {
         track.add(audioRenderer: self)
 
         let buffer: Stream.Continuation.BufferingPolicy = maxSize > 0 ? .bufferingNewest(maxSize) : .unbounded
-        let stream = Stream(bufferingPolicy: buffer) { continuation in
-            self.state.mutate {
+        let stream = Stream(bufferingPolicy: buffer) { [weak self] continuation in
+            self?.state.mutate {
                 $0.continuation = continuation
             }
         }
 
-        state.continuation?.onTermination = { @Sendable (_: Stream.Continuation.Termination) in
+        state.continuation?.onTermination = { @Sendable [weak self] (_: Stream.Continuation.Termination) in
+            guard let self else { return }
             self.track.remove(audioRenderer: self)
             self.state.mutate {
                 $0.continuation = nil
