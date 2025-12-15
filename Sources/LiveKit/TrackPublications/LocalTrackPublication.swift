@@ -95,7 +95,8 @@ extension LocalTrackPublication {
 
 extension LocalTrackPublication: VideoCapturerDelegate {
     public func capturer(_: VideoCapturer, didUpdate _: Dimensions?) {
-        Task.detached {
+        Task.detached { [weak self] in
+            guard let self else { return }
             await self._debounce.schedule {
                 self.recomputeSenderParameters()
             }
@@ -107,7 +108,9 @@ extension LocalTrackPublication: VideoCapturerDelegate {
         // This check ensures that when this happens the track gets unpublished as well.
         #if os(iOS)
         if state == .stopped, capturer is BroadcastScreenCapturer {
-            Task {
+            Task { [weak self] in
+                guard let self else { return }
+                
                 guard let participant = try await self.requireParticipant() as? LocalParticipant else {
                     return
                 }
@@ -158,11 +161,14 @@ extension LocalTrackPublication {
         if didUpdateFeatures {
             log("Sending audio track features: \(newFeatures)")
             // Send if features updated.
-            Task.detached { [newFeatures] in
+            Task.detached { [weak self, newFeatures] in
+                guard let self else { return }
                 let participant = try await self.requireParticipant()
                 let room = try participant.requireRoom()
-                try await room.signalClient.sendUpdateLocalAudioTrack(trackSid: self.sid,
-                                                                      features: newFeatures)
+                try await room.signalClient.sendUpdateLocalAudioTrack(
+                    trackSid: self.sid,
+                    features: newFeatures
+                )
             }
         }
     }
@@ -185,9 +191,11 @@ extension LocalTrackPublication {
         let publishOptions = (track.publishOptions as? VideoPublishOptions) ?? room._state.roomOptions.defaultVideoPublishOptions
 
         // re-compute encodings
-        let encodings = Utils.computeVideoEncodings(dimensions: dimensions,
-                                                    publishOptions: publishOptions,
-                                                    isScreenShare: track.source == .screenShareVideo)
+        let encodings = Utils.computeVideoEncodings(
+            dimensions: dimensions,
+            publishOptions: publishOptions,
+            isScreenShare: track.source == .screenShareVideo
+        )
 
         log("Computed encodings: \(encodings)")
 
@@ -218,7 +226,8 @@ extension LocalTrackPublication {
 
         log("Using encodings layers: \(layers.map { String(describing: $0) }.joined(separator: ", "))")
 
-        Task.detached {
+        Task.detached { [weak self] in
+            guard let self else { return }
             let participant = try await self.requireParticipant()
             let room = try participant.requireRoom()
             try await room.signalClient.sendUpdateVideoLayers(trackSid: track.sid!, layers: layers)
