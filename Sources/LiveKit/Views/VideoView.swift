@@ -285,7 +285,8 @@ public class VideoView: NativeView, Loggable {
 
             // Recreate renderers if necessary on @MainActor
             if trackDidUpdate || shouldRenderDidUpdate || renderModeDidUpdate {
-                Task { @MainActor in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
                     var didReCreateNativeRenderer = false
 
                     if trackDidUpdate || shouldRenderDidUpdate {
@@ -322,14 +323,16 @@ public class VideoView: NativeView, Loggable {
             // isRendering updated
             if newState.isRendering != oldState.isRendering {
                 log("isRendering \(oldState.isRendering) -> \(newState.isRendering)")
-                delegates.notify(label: { "videoView.didUpdate isRendering: \(newState.isRendering)" }) {
+                delegates.notify(label: { "videoView.didUpdate isRendering: \(newState.isRendering)" }) { [weak self] in
+                    guard let self else { return }
                     $0.videoView?(self, didUpdate: newState.isRendering)
                 }
             }
 
             // viewSize updated
             if newState.viewSize != oldState.viewSize {
-                delegates.notify {
+                delegates.notify { [weak self] in
+                    guard let self else { return }
                     $0.videoView?(self, didUpdate: newState.viewSize)
                 }
             }
@@ -350,14 +353,15 @@ public class VideoView: NativeView, Loggable {
                 shouldRenderDidUpdate || trackDidUpdate
             {
                 // must be on main
-                Task { @MainActor in
-                    self.setNeedsLayout()
+                Task { @MainActor [weak self] in
+                    self?.setNeedsLayout()
                 }
             }
 
             #if os(iOS)
             if newState.pinchToZoomOptions != oldState.pinchToZoomOptions {
-                Task { @MainActor in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
                     self._pinchGestureRecognizer.isEnabled = newState.pinchToZoomOptions.isEnabled
                     self._rampZoomFactorToAllowedBounds(options: newState.pinchToZoomOptions)
                 }
