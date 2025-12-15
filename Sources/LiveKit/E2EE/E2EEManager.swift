@@ -133,11 +133,13 @@ public class E2EEManager: NSObject, @unchecked Sendable, ObservableObject, Logga
             return
         }
 
-        guard let frameCryptor = LKRTCFrameCryptor(factory: RTC.peerConnectionFactory,
-                                                   rtpSender: sender,
-                                                   participantId: participantIdentity.stringValue,
-                                                   algorithm: .aesGcm,
-                                                   keyProvider: keyProvider.rtcKeyProvider)
+        guard let frameCryptor = LKRTCFrameCryptor(
+            factory: RTC.peerConnectionFactory,
+            rtpSender: sender,
+            participantId: participantIdentity.stringValue,
+            algorithm: .aesGcm,
+            keyProvider: keyProvider.rtcKeyProvider
+        )
         else {
             log("frameCryptor is nil, skipping creating frame cryptor...", .warning)
             return
@@ -163,11 +165,13 @@ public class E2EEManager: NSObject, @unchecked Sendable, ObservableObject, Logga
             return
         }
 
-        guard let frameCryptor = LKRTCFrameCryptor(factory: RTC.peerConnectionFactory,
-                                                   rtpReceiver: receiver,
-                                                   participantId: participantIdentity.stringValue,
-                                                   algorithm: .aesGcm,
-                                                   keyProvider: keyProvider.rtcKeyProvider)
+        guard let frameCryptor = LKRTCFrameCryptor(
+            factory: RTC.peerConnectionFactory,
+            rtpReceiver: receiver,
+            participantId: participantIdentity.stringValue,
+            algorithm: .aesGcm,
+            keyProvider: keyProvider.rtcKeyProvider
+        )
         else {
             log("frameCryptor is nil, skipping creating frame cryptor...", .warning)
             return
