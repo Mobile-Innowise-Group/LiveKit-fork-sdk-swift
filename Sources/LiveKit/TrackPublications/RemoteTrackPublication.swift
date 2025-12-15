@@ -183,10 +183,12 @@ public class RemoteTrackPublication: TrackPublication, @unchecked Sendable {
                let participant = participant as? RemoteParticipant,
                let room = participant._room
             {
-                participant.delegates.notify(label: { "participant.didUnsubscribe \(self)" }) {
+                participant.delegates.notify(label: { "participant.didUnsubscribe \(self)" }) { [weak self] in
+                    guard let self else { return }
                     $0.participant?(participant, didUnsubscribeTrack: self)
                 }
-                room.delegates.notify(label: { "room.didUnsubscribe \(self)" }) {
+                room.delegates.notify(label: { "room.didUnsubscribe \(self)" }) { [weak self] in
+                    guard let self else { return }
                     $0.room?(room, participant: participant, didUnsubscribeTrack: self)
                 }
             }
@@ -233,10 +235,12 @@ extension RemoteTrackPublication {
 
         // if track exists, track will emit the following events
         if track == nil {
-            participant.delegates.notify(label: { "participant.didUpdatePublication isMuted: \(newValue)" }) {
+            participant.delegates.notify(label: { "participant.didUpdatePublication isMuted: \(newValue)" }) { [weak self] in
+                guard let self else { return }
                 $0.participant?(participant, trackPublication: self, didUpdateIsMuted: newValue)
             }
-            room.delegates.notify(label: { "room.didUpdatePublication isMuted: \(newValue)" }) {
+            room.delegates.notify(label: { "room.didUpdatePublication isMuted: \(newValue)" }) { [weak self] in
+                guard let self else { return }
                 $0.room?(room, participant: participant, trackPublication: self, didUpdateIsMuted: newValue)
             }
         }
@@ -247,10 +251,12 @@ extension RemoteTrackPublication {
         _state.mutate { $0.isSubscriptionAllowed = newValue }
 
         guard let participant = participant as? RemoteParticipant, let room = participant._room else { return }
-        participant.delegates.notify(label: { "participant.didUpdate permission: \(newValue)" }) {
+        participant.delegates.notify(label: { "participant.didUpdate permission: \(newValue)" }) { [weak self] in
+            guard let self else { return }
             $0.participant?(participant, trackPublication: self, didUpdateIsSubscriptionAllowed: newValue)
         }
-        room.delegates.notify(label: { "room.didUpdate permission: \(newValue)" }) {
+        room.delegates.notify(label: { "room.didUpdate permission: \(newValue)" }) { [weak self] in
+            guard let self else { return }
             $0.room?(room, participant: participant, trackPublication: self, didUpdateIsSubscriptionAllowed: newValue)
         }
     }
