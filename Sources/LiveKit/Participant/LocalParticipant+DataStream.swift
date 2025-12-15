@@ -151,7 +151,8 @@ public extension LocalParticipant {
         streamHandler: @Sendable @escaping (TextStreamWriter) -> Void,
         onError: (@Sendable (Error) -> Void)?
     ) {
-        Task {
+        Task { [weak self] in
+            guard let self else { return }
             do { try await streamHandler(streamText(options: options)) }
             catch { onError?(error) }
         }
