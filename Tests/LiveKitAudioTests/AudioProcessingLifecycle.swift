@@ -61,7 +61,8 @@ class AudioProcessingLifecycle: LKTestCase {
         // Set processing delegate
         AudioManager.shared.capturePostProcessingDelegate = processorA
 
-        try await withRooms([RoomTestingOptions(canPublish: true)]) { rooms in
+        try await withRooms([RoomTestingOptions(canPublish: true)]) { [weak self] rooms in
+            guard let self else { return }
             // Alias to Room1
             let room1 = rooms[0]
             // Publish mic
@@ -96,7 +97,8 @@ class AudioProcessingLifecycle: LKTestCase {
     }
 
     func testLocalAudioTrackRendererAPI() async throws {
-        try await withRooms([RoomTestingOptions(canPublish: true)]) { rooms in
+        try await withRooms([RoomTestingOptions(canPublish: true)]) { [weak self] rooms in
+            guard let self else { return }
             let room1 = rooms[0]
 
             // Create a test renderer
