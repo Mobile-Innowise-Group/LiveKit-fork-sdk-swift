@@ -139,7 +139,8 @@ actor SignalClient: Loggable {
                                              token: token,
                                              connectOptions: connectOptions)
 
-            let task = Task.detached {
+            let task = Task.detached { [weak self] in
+                guard let self else { return }
                 self.log("Did enter WebSocket message loop...")
                 do {
                     for try await message in socket {
@@ -259,7 +260,8 @@ private extension SignalClient {
             return
         }
 
-        Task.detached {
+        Task.detached { [weak self] in
+            guard let self else { return }
             let alwaysProcess = switch response.message {
             case .join, .reconnect, .leave: true
             default: false
@@ -587,7 +589,8 @@ extension SignalClient {
 
         defer {
             if shouldDisconnect {
-                Task.detached {
+                Task.detached { [weak self] in
+                    guard let self else { return }
                     await self.cleanUp()
                 }
             }
