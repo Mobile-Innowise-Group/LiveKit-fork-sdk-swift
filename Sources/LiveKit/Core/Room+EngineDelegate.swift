@@ -30,7 +30,8 @@ extension Room {
 
             // Re-send track permissions
             if case .connected = state.connectionState {
-                Task {
+                Task { [weak self] in
+                    guard let self else { return }
                     do {
                         try await localParticipant.sendTrackSubscriptionPermissions()
                     } catch {
@@ -110,7 +111,8 @@ extension Room {
         }
 
         // Notify change when engine's state mutates
-        Task { @MainActor in
+        Task { @MainActor [weak self] in
+            guard let self else { return }
             self.objectWillChange.send()
         }
     }
@@ -293,7 +295,8 @@ extension Room {
         let responseTimeout = TimeInterval(UInt64(request.responseTimeoutMs) / UInt64(msecPerSec))
         let version = Int(request.version)
 
-        Task {
+        Task { [weak self] in
+            guard let self else { return }
             await localParticipant.handleIncomingRpcRequest(callerIdentity: callerIdentity,
                                                             requestId: requestId,
                                                             method: method,
